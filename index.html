@@ -195,9 +195,13 @@
           <button class="option-button" id="option3"></button>
         </div>
         <br /><br /><br />
-        <div class="home-block">
-          <button class="navigation-button" id="complete-test-button">Завершить</button>
+        <div class="home-block" id="button-home-block">
+          <button class="navigation-button" id="complete-test-button">Остановить</button>
         </div>
+        <div class="next-block hidden" id="button-next-block">
+          <button class="navigation-button" id="button-next">Следующий</button>
+        </div>
+        <br /><br />
       </div>
 
       <!------------------------Конец блока тестирования-------------------------------->
@@ -224,7 +228,9 @@
       <!-- list block for viewing a list of questions -->
 
       <div class="list-page page-panel hidden" id="questions-list-page">
-        <div><button class="navigation-button" id="btn-hide-list">Назад</button><br /><br /></div>
+        <div>
+          <button class="navigation-button" id="button-hide-list">Назад</button><br /><br />
+        </div>
         <br />
         <div id="questions-list-block">
           <div id="answer-list-block">
@@ -252,8 +258,7 @@
         <br />
 
         <div>
-          <button class="navigation-button" id="help_hide_top" onclick="hideHelpPage()">
-            На главную</button
+          <button class="navigation-button" id="button-hide-help-block">На главную</button
           ><br /><br />
         </div>
 
@@ -328,13 +333,7 @@
         <br />
 
         <div>
-          <button
-            padding-bottom="2%"
-            class="navigation-button"
-            id="help_hide_bottom"
-            onclick="hideHelpPage()"
-          >
-            На главную</button
+          <button class="navigation-button" id="bottom-button-hide-help-block">На главную</button
           ><br /><br />
         </div>
         <!--         <div >             
