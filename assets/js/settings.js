@@ -1,8 +1,8 @@
 import { dom } from './dom.js';
-import * as utils from './utils.js';
+import { getElement, showPage } from './utils.js';
 import { vars } from './state.js';
-import * as navigation from './navigation.js';
-import * as ui from './ui.js';
+import { removeButtons } from './navigation.js';
+import { createTestsSelector } from './quiz.js';
 
 export let currentFontSize = 20;
 
@@ -40,15 +40,15 @@ function setFontSize(fontSize) {
   currentFontSize = fontSize;
 }
 
-utils.$('font-increase').addEventListener('click', increaseFontSize);
+getElement('font-increase').addEventListener('click', increaseFontSize);
 
-utils.$('font-decrease').addEventListener('click', decreaseFontSize);
+getElement('font-decrease').addEventListener('click', decreaseFontSize);
 
-utils.$('font-default').addEventListener('click', defaultFontSize);
+getElement('font-default').addEventListener('click', defaultFontSize);
 
-utils.$('theme-toggle').addEventListener('change', changeTheme);
+getElement('theme-toggle').addEventListener('change', changeTheme);
 
-utils.$('learn-mode-toggle').addEventListener('change', changeLearnMod);
+getElement('learn-mode-toggle').addEventListener('change', changeLearnMod);
 
 dom.btnRemoveHistory.addEventListener('click', clearHistory);
 
@@ -145,7 +145,8 @@ export function removeSettings() {
 }
 
 //Хранилище и сброс: saveSettings, setSettings, removeSettings, checkSettingsAndApply
-// (но из неё нужно убрать вызовы utils.showPage и createTestsSelector —
+// (но из неё нужно убрать вызовы
+//  showPage и createTestsSelector —
 // она должна только возвращать актуальный объект настроек).
 export function checkSettingsAndApply() {
   const raw = localStorage.getItem('settings');
@@ -153,7 +154,8 @@ export function checkSettingsAndApply() {
   if (!raw) {
     setSettings(defaultSettings);
     saveSettings(defaultSettings);
-    utils.showPage('default-test-selector');
+
+    showPage('default-test-selector');
     return;
   }
 
@@ -164,23 +166,26 @@ export function checkSettingsAndApply() {
   } catch {
     setSettings(defaultSettings);
     saveSettings(defaultSettings);
-    utils.showPage('default-test-selector');
+
+    showPage('default-test-selector');
     return;
   }
 
   if (savedSettings && Array.isArray(savedSettings.selectedTests)) {
     if (savedSettings.selectedTests.length === 0) {
-      utils.showPage('default-test-selector');
+      showPage('default-test-selector');
     } else {
-      navigation.removeButtons();
-      ui.createTestsSelector(savedSettings.selectedTests);
-      utils.showPage('test-selector');
+      removeButtons();
+      createTestsSelector(savedSettings.selectedTests);
+
+      showPage('test-selector');
     }
     setSettings(savedSettings);
   } else {
     setSettings(defaultSettings);
     saveSettings(defaultSettings);
-    utils.showPage('default-test-selector');
+
+    showPage('default-test-selector');
   }
 
   vars.isLearnMode = savedSettings.isLearnMode;
@@ -188,12 +193,17 @@ export function checkSettingsAndApply() {
 
 // --- Инициализация слушателей настроек ---
 export function initSettingsListeners() {
-  utils.$('font-increase')?.addEventListener('click', () => setFontSize(currentFontSize + 1));
-  utils.$('font-decrease')?.addEventListener('click', () => setFontSize(currentFontSize - 1));
-  utils.$('font-default')?.addEventListener('click', () => setFontSize(defaultSettings.fontSize));
+  getElement('font-increase')?.addEventListener('click', () => setFontSize(currentFontSize + 1));
 
-  utils.$('theme-toggle')?.addEventListener('change', changeTheme);
-  utils.$('learn-mode-toggle')?.addEventListener('change', changeLearnMod);
+  getElement('font-decrease')?.addEventListener('click', () => setFontSize(currentFontSize - 1));
+
+  getElement('font-default')?.addEventListener('click', () =>
+    setFontSize(defaultSettings.fontSize),
+  );
+
+  getElement('theme-toggle')?.addEventListener('change', changeTheme);
+
+  getElement('learn-mode-toggle')?.addEventListener('change', changeLearnMod);
 
   dom.btnRemoveHistory?.addEventListener('click', clearHistory);
   dom.btnRemoveCache?.addEventListener('click', clearCache);

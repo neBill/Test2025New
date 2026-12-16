@@ -1,13 +1,12 @@
 import { dom } from './dom.js';
 import { testBases } from './bases/ot_2026.js';
-import * as ui from './ui.js';
+import { createTestsSelector } from './quiz.js';
 
 export function createProfilesList() {
   while (dom.divChooseProfiles.firstChild) {
     dom.divChooseProfiles.removeChild(dom.divChooseProfiles.firstChild);
   }
 
-  // testBases.forEach(key => {
   Object.keys(testBases).forEach((key) => {
     // Создаём контейнер для чекбокса и подписи
     const label = document.createElement('label');
@@ -24,29 +23,15 @@ export function createProfilesList() {
 
     // Сразу вешаем слушатель на этот конкретный input
     checkbox.addEventListener('change', checkboxChange);
-    // {
-    // const value = checkbox.checked;
-    // console.log('Изменение:', key, value);
 
     // Сохранение
     const settings = JSON.parse(localStorage.getItem('settings') || '{}');
 
-    //console.log(testBases[key].testId)
-
     const checkedState = settings.selectedTests.indexOf(id);
-
-    //console.log(checkedState)
 
     if (checkedState != -1) {
       checkbox.checked = true;
     }
-
-    // settings[key] = value;
-    // localStorage.setItem('myAppSettings', JSON.stringify(settings));
-
-    //});
-
-    //console.log(testBases[key].testId)
 
     // Добавляем текст подписи
     const text = document.createTextNode(testBases[key].testTitle);
@@ -92,6 +77,6 @@ export function checkboxChange(e) {
     //показать кнопку выбора тестов
     console.log('тесты отсутствуют, чекбокс выбран');
   } else {
-    ui.createTestsSelector(settings.selectedTests);
+    createTestsSelector(settings.selectedTests);
   }
 }

@@ -1,11 +1,10 @@
 'use strict';
 
-import * as utils from './utils.js';
+import { getElement, showPage, createTestButton } from './utils.js';
 import { vars, CORRECT_ANSWER_ID } from './state.js';
 import { dom } from './dom.js';
 import { showChosenTest, showSettingsButton } from './navigation.js';
 import { checkSettingsAndApply } from './settings.js';
-
 import { testBases } from './bases/ot_2026.js';
 
 //потом перенести в другой модуль
@@ -14,29 +13,32 @@ let state = {
   currentTestLength: 0,
   isMistakes: false,
   isTestCompleted: false,
-  isShuffle: true,
   wrongAnswers: [],
   retryQuestions: [],
 };
 
 dom.btnHideList.addEventListener('click', hideListBlock);
 
-// class CurrentTest {
-//   constructor(test, id) {
-//     // this.index = test;
-//     this.test = test;
-//     this.id = id;
-//   }
+// export function initTestButtons() {
+//   document.querySelectorAll('.test-button').forEach((button) => {
+//     button.addEventListener('click', testButtonClick);
+//   });
 // }
 
-//let currentTest; // нет new CurrentTest()
+export function testButtonClick(event) {
+  const testTitle = event.target.textContent;
+
+  const testId = event.target.id;
+
+  chooseTest(testId, testTitle);
+}
 
 let currentTest = null;
 
-//навешиваем на кнопки вариантов событие клик
-document.querySelectorAll('.option-button').forEach((button) => {
-  button.addEventListener('click', handleClick);
-});
+// //навешиваем на кнопки вариантов событие клик
+// document.querySelectorAll('.option-button').forEach((button) => {
+//   button.addEventListener('click', handleClick);
+// });
 
 //$('button-next').addEventListener('click', nextButtonClick);
 
@@ -44,62 +46,50 @@ document.querySelectorAll('.option-button').forEach((button) => {
 //   console.log('click to next');
 // }
 
+export function createTestsSelector(selectedTests) {
+  selectedTests.forEach((item) => {
+    const text = testBases[item].testTitle;
+
+    const id = testBases[item].testId;
+
+    const testButton = createTestButton(id, text);
+
+    testButton.addEventListener('click', testButtonClick);
+
+    dom.divTestsSelector.appendChild(testButton);
+  });
+}
+
+export function initQuizListeners() {
+  dom.divOptionButtonsContainer.querySelectorAll('.option-button').forEach((button) => {
+    button.addEventListener('click', handleClick);
+  });
+}
+
 //клик по кнопке варианта ответа
 function handleClick(event) {
   const button = event.target;
 
+  // console.log(button);
+
   vars.userAnswerId = Number(button.dataset.answerId);
 
   if (vars.isLearnMode) {
-    const button = event.target;
-
-    const isOptionCorrect = button.dataset.success;
-
-    let incorrectOption = undefined;
-
-    if (isOptionCorrect === 'false') {
-      incorrectOption = button;
-    }
-
-    let correctOption;
-
-    const buttons = utils.$('option-buttons-block')?.querySelectorAll('button');
-
-    buttons?.forEach((btn) => {
-      if (btn.dataset.success === 'true') {
-        correctOption = btn;
-      }
-    });
-
-    const { currentIndex, currentTestLength, retryQuestions, isMistakes } = state;
-
-    // Определяем лимит в зависимости от режима
-    const maxIndex = isMistakes ? retryQuestions.length : currentTestLength;
-
-    // console.log(currentIndex + '--&--' + maxIndex);
-
-    // console.log($('button-next-block'));
-
-    if (currentIndex == maxIndex - 1) {
-      utils.$('button-next').textContent = 'Завершить';
-
-      utils.$('button-home-block').classList.add('hidden');
-    }
-
-    utils.$('button-next-block').classList.remove('hidden');
-
-    highlightOptions(correctOption, incorrectOption);
-
-    lockOptionButtons('.option-button');
+    enterLearningMode(event);
 
     return;
   }
 
-  updateTestState(state);
-  navigateToNext(state);
+  enterControlMode();
+
+  // updateTestState(state);
+  // navigateToNext(state);
 }
 
 const isAnswerCorrect = (answerId) => answerId === CORRECT_ANSWER_ID;
+
+const getMaxIndex = () =>
+  state.isMistakes ? state.retryQuestions.length : state.currentTestLength;
 
 // Обновление состояния с явным разделением операций
 const updateTestState = (state) => {
@@ -115,15 +105,17 @@ const updateTestState = (state) => {
 };
 
 const navigateToNext = (state) => {
-  const { currentIndex, currentTestLength, retryQuestions, isMistakes } = state;
+  const { currentIndex, retryQuestions, isMistakes } = state;
 
   // Определяем лимит в зависимости от режима
-  const maxIndex = isMistakes ? retryQuestions.length : currentTestLength;
+  //const maxIndex = isMistakes ? retryQuestions.length : currentTestLength;
+
+  const maxIndex = getMaxIndex();
 
   if (currentIndex >= maxIndex) {
-    utils.$('button-home-block').classList.remove('hidden');
+    getElement('button-home-block').classList.remove('hidden');
 
-    utils.$('button-next').textContent = 'Следующий';
+    getElement('button-next').textContent = 'Следующий';
     return handleTestCompletion(state);
   }
 
@@ -141,7 +133,7 @@ const navigateToNext = (state) => {
   // Обновляем счётчик с учётом режима
   const modeLabel = isMistakes ? 'Работа над ошибками' : 'Вопрос';
 
-  utils.$('questions-counter').textContent = `${modeLabel}: ${currentIndex + 1}/${maxIndex}`;
+  getElement('questions-counter').textContent = `${modeLabel}: ${currentIndex + 1}/${maxIndex}`;
   //renderQuestionCounter(`${modeLabel}: ${currentIndex + 1}/${maxIndex}`);
 };
 
@@ -151,7 +143,7 @@ const handleTestCompletion = (state) => {
   if (state.wrongAnswers.length > 0) {
     state.isMistakes = true;
 
-    utils.showPage('test-result-page');
+    showPage('test-result-page');
 
     showTestResult(state);
 
@@ -163,7 +155,7 @@ const handleTestCompletion = (state) => {
 
     saveTestHistory(state);
   } else {
-    utils.showPage('test-result-page');
+    showPage('test-result-page');
 
     printTestResult(createSuccessReport());
 
@@ -173,19 +165,61 @@ const handleTestCompletion = (state) => {
   }
 };
 
+function enterControlMode() {
+  updateTestState(state);
+  navigateToNext(state);
+}
+
+function enterLearningMode(event) {
+  const button = event.target;
+
+  const isOptionCorrect = button.dataset.success;
+
+  let incorrectOption = undefined;
+
+  if (isOptionCorrect === 'false') {
+    incorrectOption = button;
+  }
+
+  let correctOption;
+
+  const buttons = dom.divOptionButtonsContainer.querySelectorAll('.option-button');
+
+  buttons?.forEach((btn) => {
+    if (btn.dataset.success === 'true') {
+      correctOption = btn;
+    }
+  });
+
+  const currentIndex = state.currentIndex;
+
+  // Определяем лимит в зависимости от режима
+  const maxIndex = getMaxIndex();
+
+  if (currentIndex == maxIndex - 1) {
+    getElement('button-next').textContent = 'Завершить';
+
+    getElement('button-home-block').classList.add('hidden');
+  }
+
+  getElement('button-next-block').classList.remove('hidden');
+
+  highlightOptions(correctOption, incorrectOption);
+
+  lockOptionButtons('.option-button');
+
+  updateTestState(state);
+}
+
 function navigateToNextQuestion(index) {
   const questionBlock = getCurrentQuestionBlock(index);
 
-  const optionsContainer = document.getElementById('option-buttons-block');
+  // const optionsContainer = document.getElementById('option-buttons-block');
 
-  const buttons = optionsContainer.querySelectorAll('.option-button');
+  const buttons = dom.divOptionButtonsContainer.querySelectorAll('.option-button');
 
   fillQuestionBlock(questionBlock, buttons, dom.btnQuestion);
 }
-
-// function renderQuestionCounter(text) {
-//   dom.pQuestionsCounter.textContent = text;
-// }
 
 function fillQuestionBlock(questionBlock, optionButtons, questionButton) {
   const REQUIRED_OPTIONS = 4;
@@ -202,9 +236,7 @@ function fillQuestionBlock(questionBlock, optionButtons, questionButton) {
     });
   }
 
-  if (state.isShuffle) {
-    answers = shuffleArray(answers);
-  }
+  answers = shuffleArray(answers);
 
   clearOptionsHighlight(optionButtons);
 
@@ -229,27 +261,6 @@ function shuffleArray(array) {
 
   return arr;
 }
-
-// function setTrainingMode(optionIndex) {
-//   document.getElementById('button_next').style.display = 'inline-block';
-
-//   let borderColor = '';
-
-//   if (currentTest.test[currentIndex][1][optionIndex][1] == 1) {
-//     borderColor = 'var(--right-answer-border)';
-//   } else {
-//     borderColor = 'var(--wrong-answer-border)';
-
-//     document.getElementById('option' + rightOptionIndex).style.border =
-//       'var(--right-answer-border)';
-//   }
-
-//   document.getElementById('option' + optionIndex).style.border = borderColor;
-
-//   for (const element of divTest.children) {
-//     element.disabled = true;
-//   }
-// }
 
 function calcRightAnswers(totalQ, incorrectQ) {
   const correctAnswers = totalQ - incorrectQ;
@@ -276,34 +287,22 @@ const createUnSuccessReport = (testParams) => {
 };
 
 function showTestResult(testParams) {
-  state.isShuffle = false;
-
-  //let testReport;
-
-  //let buttons = [];
-
   const buttons = createMistakesButtons(testParams.wrongAnswers);
 
   const testReport = createUnSuccessReport(testParams);
 
-  const mistakesButtons = utils.$('mistakes-buttons-block');
-
-  mistakesButtons.innerHTML = '';
+  dom.divMistakeButtonsContainer.innerHTML = '';
 
   printTestResult(testReport);
 
-  mistakesButtons.appendChild(buttons);
+  dom.divMistakeButtonsContainer.appendChild(buttons);
 }
 
 function printTestResult(arrayText) {
-  const testInfoContainer = utils.$('test-info-block');
+  const testInfoContainer = getElement('test-info-block');
 
-  const mistakesButtonsContainer = utils.$('mistakes-buttons-block');
-
-  const showMistakenOption = utils.$('show-mistaken-option-block');
-
-  mistakesButtonsContainer.innerHTML = '';
-  showMistakenOption.innerHTML = '';
+  dom.divMistakeButtonsContainer.innerHTML = '';
+  dom.divQuestionReviewButtonsContainer.innerHTML = '';
   testInfoContainer.innerHTML = '';
 
   arrayText.forEach((text) => {
@@ -316,7 +315,7 @@ function printTestResult(arrayText) {
 
 function createMistakesButtons(mistakesArray) {
   const mistakes = mistakesArray.length;
-  const mistakeButtons = document.createElement('p');
+  const mistakeButtons = document.createElement('p'); //p to div
   for (let i = 0; i < mistakes; i++) {
     const btn = document.createElement('button');
     btn.id = `erBtn${i}`;
@@ -325,9 +324,52 @@ function createMistakesButtons(mistakesArray) {
     btn.dataset.userOption = mistakesArray[i].aId;
     btn.className = 'error-button';
     btn.textContent = i + 1;
+    btn.addEventListener('click', handleErrorButtonClick);
     mistakeButtons.appendChild(btn);
   }
   return mistakeButtons;
+}
+
+////////////////////////////создать кнопки при первом клике на кнопку ошибки/////////////////////////////////
+
+function renderMistakeOptionButtons(buttonsContainer) {
+  // Кнопка вопроса
+  const qbtn = document.createElement('button');
+  qbtn.className = 'question-button';
+  qbtn.type = 'button';
+  buttonsContainer.appendChild(qbtn);
+
+  // Линия
+  const line = document.createElement('hr');
+  line.className = 'line';
+  buttonsContainer.appendChild(line);
+
+  // Создаём 4 кнопки вариантов
+  for (let i = 0; i < 4; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'option-button';
+    btn.type = 'button';
+    buttonsContainer.appendChild(btn);
+  }
+}
+
+///////////////////////
+
+function createMistakeOptionButtons(buttonsContainer) {
+  // 1. Проверяем, есть ли уже блок с контентом.
+  // Ищем по уникальному признаку: например, по кнопке вопроса или по обёртке.
+
+  const isAlreadyRendered = buttonsContainer.querySelector('.question-button');
+
+  if (isAlreadyRendered) {
+    // Если кнопка уже есть, значит, всё создано. Ничего не делаем.
+
+    return;
+    //return;
+  }
+
+  // 2. Если не найдено — вызываем функцию наполнения (только один раз!)
+  renderMistakeOptionButtons(buttonsContainer);
 }
 
 function highlightOptions(correctOption, incorrectOption) {
@@ -338,22 +380,20 @@ function highlightOptions(correctOption, incorrectOption) {
   }
 }
 
+// divQuestionReviewButtonsContainer: document.querySelector('question-review-button-block')
+
+// divMistakeButtonsContainer: document.querySelector('mistake-buttons-block'),
+
 //слушатель на блоке кнопок ошибок
-utils.$('mistakes-buttons-block').addEventListener('click', (e) => {
+function handleErrorButtonClick(e) {
   const btn = e.target.closest('.error-button');
   if (!btn) return;
 
-  showSelectedMistake(btn.id);
-});
+  showSelectedMistake(btn);
+}
 
-function showSelectedMistake(btnId) {
-  // targetBtn — это чистый DOM-элемент, так как $(id) возвращает document.getElementById
-  const targetBtn = utils.$(btnId);
-  if (!targetBtn) {
-    console.warn('Кнопка с id="' + btnId + '" не найдена');
-    return;
-  }
-
+function showSelectedMistake(targetBtn) {
+  const buttonsContainer = dom.divQuestionReviewButtonsContainer;
   // Подсветка активной кнопки ошибки
   const btns = document.querySelectorAll('.error-button');
   btns.forEach((btn) => {
@@ -361,8 +401,6 @@ function showSelectedMistake(btnId) {
   });
 
   const questionIndex = Number(targetBtn.dataset.questionIndex);
-
-  // console.log(btnId);
 
   if (isNaN(questionIndex)) {
     console.error('Некорректный questionIndex в dataset');
@@ -378,40 +416,46 @@ function showSelectedMistake(btnId) {
   const testData = testBases[currentTest.id];
   const questionBlock = testData.testBody[questionIndex];
 
-  // Используем функцию $, которая ищет по ID
-  const optionsContainer = utils.$('show-mistaken-option-block');
-  if (!optionsContainer) {
-    console.error('Контейнер #show-mistaken-option-block не найден');
+  if (!buttonsContainer) {
+    console.error(`Контейнер ${buttonsContainer} не найден`);
     return;
   }
 
-  optionsContainer.innerHTML = ''; // очищаем
+  //buttonsContainer.innerHTML = ''; // очищаем
 
-  // Кнопка вопроса
-  const qbtn = document.createElement('button');
-  qbtn.className = 'question-button';
-  qbtn.type = 'button';
-  optionsContainer.appendChild(qbtn);
+  createMistakeOptionButtons(buttonsContainer);
 
-  // Линия
-  const line = document.createElement('hr');
-  line.className = 'line';
-  optionsContainer.appendChild(line);
+  // // Кнопка вопроса
+  // const qbtn = document.createElement('button');
+  // qbtn.className = 'question-button';
+  // qbtn.type = 'button';
+  // buttonsContainer.appendChild(qbtn);
 
-  // Создаём 4 кнопки вариантов
-  for (let i = 0; i < 4; i++) {
-    const btn = document.createElement('button');
-    btn.className = 'option-button';
-    btn.type = 'button';
-    optionsContainer.appendChild(btn);
-  }
+  // // Линия
+  // const line = document.createElement('hr');
+  // line.className = 'line';
+  // buttonsContainer.appendChild(line);
 
-  const buttons = optionsContainer.querySelectorAll('.option-button');
-  const questionButton = optionsContainer.querySelector('.question-button');
+  // // Создаём 4 кнопки вариантов
+  // for (let i = 0; i < 4; i++) {
+  //   const btn = document.createElement('button');
+  //   btn.className = 'option-button';
+  //   btn.type = 'button';
+  //   buttonsContainer.appendChild(btn);
+  // }
+
+  const buttons = buttonsContainer.querySelectorAll('.option-button');
+  const questionButton = buttonsContainer.querySelector('.question-button');
 
   fillQuestionBlock(questionBlock, buttons, questionButton);
 
-  highlightOptions(buttons[0], buttons[targetBtn.dataset.userOption]);
+  const correctOption = buttonsContainer.querySelector(`.option-button[data-success="true"]`);
+
+  const incorrectOption = buttonsContainer.querySelector(
+    `.option-button[data-answer-id="${targetBtn.dataset.userOption}"]`,
+  );
+
+  highlightOptions(correctOption, incorrectOption);
 
   lockOptionButtons('.option-button');
 }
@@ -429,10 +473,6 @@ function lockOptionButtons(selector) {
 }
 
 function getCurrentQuestionBlock(questionIndex) {
-  //console.log(questionIndex);
-
-  //console.log(currentTest.id);
-
   const questionBlock = testBases[currentTest.id].testBody[questionIndex];
   return questionBlock;
 }
@@ -448,7 +488,7 @@ function handleStopTest() {
     return;
   }
 
-  utils.showPage('test-result-page');
+  showPage('test-result-page');
 
   showTestResult(state);
 
@@ -456,45 +496,32 @@ function handleStopTest() {
 }
 
 dom.btnNext.addEventListener('click', function () {
-  updateTestState(state);
+  // updateTestState(state);
   navigateToNext(state);
-  utils.$('button-next-block').classList.add('hidden');
+
+  getElement('button-next-block').classList.add('hidden');
 });
 
 function saveTestHistory(testInfo) {
   localStorage.setItem(currentTest.id, JSON.stringify(testInfo));
 }
 
-// function runLernMode() {
-//   if (optionIndex != rightOptionIndex) {
-//     setTrainingMode(optionIndex);
-//     currentIndex++;
-//     return;
-//   }
-// }
-
-// export function testButtonClick(event) {
-//   const testTitle = event.target.textContent;
-
-//   const testId = event.target.id;
-
-//   chooseTest(testId, testTitle);
-// }
-
 function clearTestState() {
-  ((state.currentIndex = 0),
-    (state.currentTestLength = 0),
-    (state.isMistakes = false),
-    (state.isTestCompleted = false),
-    (state.wrongAnswers = []),
-    (state.retryQuestions = []));
+  state.currentIndex = 0;
+  state.currentTestLength = 0;
+  state.isMistakes = false;
+  state.isTestCompleted = false;
+  state.wrongAnswers = [];
+  state.retryQuestions = [];
 }
 
 function getTestState(testId) {
   if (localStorage.getItem(testId)) {
     return JSON.parse(localStorage.getItem(testId));
   } else {
-    return state;
+    //console.log(state);
+    //return state;
+    return JSON.parse(JSON.stringify(state)); // глубокое копирование
   }
 }
 
@@ -512,8 +539,6 @@ export function chooseTest(testId, testTitle) {
   let questionIndex;
 
   state.isTestCompleted = false;
-
-  state.isShuffle = true;
 
   state = getTestState(testId);
 
@@ -541,21 +566,21 @@ export function chooseTest(testId, testTitle) {
 
   const questionBlock = getCurrentQuestionBlock(questionIndex);
 
-  const optionsContainer = document.getElementById('option-buttons-block');
+  // const optionsContainer = document.getElementById('option-buttons-block');
 
-  const buttons = optionsContainer.querySelectorAll('.option-button');
+  const buttons = dom.divOptionButtonsContainer.querySelectorAll('.option-button');
 
   fillQuestionBlock(questionBlock, buttons, dom.btnQuestion);
 }
 
 /////////////////////////////////////////////////////////////
 
-//////////////////////////////////////////////////////////////////////list///////////////////
+//////////////////////list///////////////////
 
 dom.pTestTitle.addEventListener('click', showQuestionsList);
 
 function showQuestionsList() {
-  utils.showPage('questions-list-page');
+  showPage('questions-list-page');
 
   const questions = testBases[currentTest.id].testBody;
 
@@ -572,7 +597,8 @@ function showQuestionsList() {
 
 function hideListBlock() {
   dom.divListBlock.innerHTML = '';
-  utils.showPage('test-page');
+
+  showPage('test-page');
 }
 
 // Функция для очистки DOM-элемента
@@ -615,14 +641,14 @@ const handleQuestionsListClick = (event) => {
   });
 
   dom.modalListContainer.appendChild(dom.answerListContainer);
-  modal.style.display = 'block';
+  dom.divModalWindow.style.display = 'block';
 };
 
 // Добавляем обработчик
 document.addEventListener('click', handleQuestionsListClick);
 
 // Get the modal
-const modal = document.getElementById('myModal');
+// const modal = document.getElementById('myModal');
 
 // Get the <span> element that closes the modal
 const span = document.querySelector('.close-modal');
@@ -637,12 +663,12 @@ span.addEventListener('click', closeModal);
 
 // Функция для закрытия модального окна
 function closeModal() {
-  modal.style.display = 'none';
+  dom.divModalWindow.style.display = 'none';
 }
 
 // Закрываем модальное окно при клике вне его
 window.addEventListener('click', (event) => {
-  if (event.target === modal) {
+  if (event.target === dom.divModalWindow) {
     closeModal();
   }
 });

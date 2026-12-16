@@ -10,6 +10,7 @@ export const dom = {
   testResultsContainer: document.getElementById('test-result-page'),
   listPageContainer: document.getElementById('questions-list-page'),
   helpSection: document.getElementById('help-block'),
+  divModalWindow: document.getElementById('listModal'),
 
   // кнопки
   btnNext: document.getElementById('button-next'),
@@ -28,9 +29,12 @@ export const dom = {
   navigationContainer: document.getElementById('navigation-block'),
   divNext: document.getElementById('button-next-block'),
   divHome: document.getElementById('button-home-block'),
+  divOptionButtonsContainer: document.getElementById('option-buttons-block'),
+  divQuestionReviewButtonsContainer: document.getElementById('question-review-button-block'),
+  divMistakeButtonsContainer: document.getElementById('mistake-buttons-block'),
 
   // элементы теста
-  testOptionsButtons: document.querySelectorAll('.option-button'),
+  //testOptionsButtons: document.querySelectorAll('.option-button'), //убрать????
   // pQuestionsCounter: document.getElementById('questions-counter'),
   questionsCounter: document.getElementById('questions-counter-block'),
   pTestTitle: document.getElementById('test-title'),
