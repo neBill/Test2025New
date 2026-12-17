@@ -1,5 +1,4 @@
 // dom.js — кэш DOM-элементов
-
 export const dom = {
   // страницы
   divTestsSelector: document.getElementById('test-selector'),
@@ -17,13 +16,18 @@ export const dom = {
   btnHome: document.getElementById('button-home'),
   btnCompleteTest: document.getElementById('complete-test-button'),
   btnShowMainPage: document.getElementById('show-main-page-button'),
-  btnShowProfilePage: document.getElementById('settings-profile-page-button'),
+  btnShowProfilePageFromSettings: document.getElementById('show-profile-page-menu-item'),
+  btnShowProfilePageFromMain: document.getElementById('show-profile-page-button'),
   btnHideList: document.getElementById('button-hide-list'),
   btnQuestion: document.getElementById('question-button'),
-  btnRemoveHistory: document.getElementById('history-remover'),
-  btnRemoveSettings: document.getElementById('settings-remover'),
-  btnRemoveCache: document.getElementById('cache-remover'),
-  btnShowHelp: document.getElementById('show-help'),
+  // btnRemoveHistory: document.getElementById('history-remove-button'),
+  // btnRemoveSettings: document.getElementById('settings-remove-button'),
+  // btnRemoveCache: document.getElementById('cache-remove-button'),
+  btnShowHelp: document.getElementById('show-help-button'),
+  btnShowSettingsPage: document.getElementById('settings-page-button'),
+  btnGoBack: document.getElementById('go-back-button'),
+  btnHideHelpPageFromHeader: document.getElementById('header-button-hide-help-block'),
+  btnHideHelpPageFromFooter: document.getElementById('footer-button-hide-help-block'),
 
   // контейнеры кнопок
   navigationContainer: document.getElementById('navigation-block'),
@@ -34,9 +38,7 @@ export const dom = {
   divMistakeButtonsContainer: document.getElementById('mistake-buttons-block'),
 
   // элементы теста
-  //testOptionsButtons: document.querySelectorAll('.option-button'), //убрать????
-  // pQuestionsCounter: document.getElementById('questions-counter'),
-  questionsCounter: document.getElementById('questions-counter-block'),
+  divQuestionsCounter: document.getElementById('questions-counter-block'),
   pTestTitle: document.getElementById('test-title'),
 
   // настройки
@@ -55,3 +57,13 @@ export const dom = {
   // прочее
   docBody: document.body,
 };
+
+export function validateDom() {
+  const missing = Object.entries(dom)
+    .filter(([key, el]) => !(el instanceof Element) && key !== 'docBody')
+    .map(([key]) => key);
+
+  if (missing.length > 0) {
+    console.error('dom.js: не найдены элементы:', missing);
+  }
+}

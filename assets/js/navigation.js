@@ -1,13 +1,11 @@
-import { getElement, showPage } from './utils.js';
+import { showPage } from './utils.js';
 import { dom } from './dom.js';
 import { createProfilesList } from './profiles.js';
 import { checkSettingsAndApply } from './settings.js';
 
 export function showSettingsButton(isVisible) {
-  const button = getElement('settings-page-button');
-
-  if (button) {
-    button.classList.toggle('hidden', !isVisible);
+  if (dom.btnShowSettingsPage) {
+    dom.btnShowSettingsPage.classList.toggle('hidden', !isVisible);
   }
 }
 
@@ -16,21 +14,12 @@ export function removeButtons() {
 }
 
 export function showSettingsPage() {
-  // toggleClass(dom.divMainSettings, 'hidden', false);
-  // toggleClass(dom.divTestsSelector, 'hidden', true);
-  // toggleClass(dom.divDefaultTestSelector, 'hidden', true);
-
   dom.divMainSettings.classList.remove('hidden');
   dom.divTestsSelector.classList.add('hidden');
   dom.divDefaultTestSelector.classList.add('hidden');
-
-  // element.classList.toggle('active', shouldAdd);
 }
 
 export function hideSettingsPage() {
-  // toggleClass(dom.divMainSettings, 'hidden', true);
-  // toggleClass(dom.divTestsSelector, 'hidden', false);
-
   dom.divMainSettings.classList.add('hidden');
   dom.divTestsSelector.classList.remove('hidden');
 }
@@ -44,7 +33,7 @@ export function showHelpPage() {
 export function showChosenTest(testName, counterText) {
   showSettingsButton(false);
 
-  getElement('questions-counter').textContent = counterText;
+  dom.divQuestionsCounter.textContent = counterText;
 
   dom.pTestTitle.textContent = testName;
   dom.btnHome.textContent = 'Остановить';
@@ -54,8 +43,6 @@ export function showChosenTest(testName, counterText) {
 }
 
 export function showMainPage() {
-  //const optionsContainer = getElement('show-mistaken-option-block'); ////переделать?
-
   dom.divQuestionReviewButtonsContainer.innerHTML = '';
 
   checkSettingsAndApply();
@@ -64,7 +51,7 @@ export function showMainPage() {
 }
 
 export const toggleSettingsPage = () => {
-  const isSettingsHidden = dom.divMainSettings?.classList.contains('hidden');
+  const isSettingsHidden = dom.divMainSettings.classList.contains('hidden');
 
   if (isSettingsHidden) {
     showSettingsPage();
@@ -77,16 +64,10 @@ export const toggleSettingsPage = () => {
 
 // --- Инициализация слушателей навигации ---
 export function initNavigationListeners() {
-  getElement('settings-page-button')?.addEventListener('click', toggleSettingsPage);
-  getElement('show-main-page-button')?.addEventListener('click', showMainPage);
+  dom.btnShowSettingsPage.addEventListener('click', toggleSettingsPage);
+  dom.btnShowMainPage.addEventListener('click', showMainPage);
 
-  // $('go-back')?.addEventListener('click', () => {
-  //   syncMainScreen();
-  //   showPage('main-settings');
-  //   showSettingsButton(true);
-  // });
-
-  getElement('go-back').addEventListener('click', () => {
+  dom.btnGoBack.addEventListener('click', () => {
     checkSettingsAndApply();
 
     showPage('main-settings');
@@ -94,10 +75,7 @@ export function initNavigationListeners() {
     showSettingsButton(true);
   });
 
-  // $('settings-profile-page-button')?.addEventListener('click', openProfilesPage);
-  // $('main-profile-page-button')?.addEventListener('click', openProfilesPage);
-
-  getElement('settings-profile-page-button').addEventListener('click', () => {
+  dom.btnShowProfilePageFromSettings.addEventListener('click', () => {
     createProfilesList();
 
     showPage('test-profile');
@@ -105,7 +83,7 @@ export function initNavigationListeners() {
     showSettingsButton(false);
   });
 
-  getElement('main-profile-page-button').addEventListener('click', () => {
+  dom.btnShowProfilePageFromMain.addEventListener('click', () => {
     createProfilesList();
 
     showPage('test-profile');
@@ -113,19 +91,10 @@ export function initNavigationListeners() {
     showSettingsButton(false);
   });
 
-  dom.btnShowHelp?.addEventListener('click', showHelpPage);
-  getElement('button-hide-help-block')?.addEventListener('click', showMainPage);
-  getElement('bottom-button-hide-help-block')?.addEventListener('click', showMainPage);
+  dom.btnShowHelp.addEventListener('click', showHelpPage);
 
-  // Защита от кнопки "Назад" в браузере
-  // window.addEventListener('load', () => {
-  //   window.history.pushState({ guard: true }, '');
-  //   syncMainScreen();
-  // });
-
-  // window.addEventListener('popstate', () => {
-  //   window.history.pushState({ guard: true }, '');
-  // });
+  dom.btnHideHelpPageFromHeader.addEventListener('click', showMainPage);
+  dom.btnHideHelpPageFromFooter.addEventListener('click', showMainPage);
 
   // Ставим «сторожевую» запись в историю при загрузке
   window.addEventListener('load', () => {

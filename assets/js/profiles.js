@@ -57,7 +57,6 @@ export function checkboxChange(e) {
   }
 
   if (isChecked) {
-    // Добавляем только если ещё нет (защита от дублей)
     if (!settings.selectedTests.includes(id)) {
       settings.selectedTests.push(id);
     }
@@ -66,7 +65,6 @@ export function checkboxChange(e) {
     if (index !== -1) {
       settings.selectedTests.splice(index, 1);
     }
-    // Если index === -1 — значит, элемента не было, ничего не делаем
   }
 
   localStorage.setItem('settings', JSON.stringify(settings));
@@ -74,7 +72,6 @@ export function checkboxChange(e) {
   settings = JSON.parse(localStorage.getItem('settings') || '{}');
 
   if (settings.selectedTests.length === 0) {
-    //показать кнопку выбора тестов
     console.log('тесты отсутствуют, чекбокс выбран');
   } else {
     createTestsSelector(settings.selectedTests);

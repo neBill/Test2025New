@@ -50,16 +50,15 @@ getElement('theme-toggle').addEventListener('change', changeTheme);
 
 getElement('learn-mode-toggle').addEventListener('change', changeLearnMod);
 
-dom.btnRemoveHistory.addEventListener('click', clearHistory);
+getElement('history-remove-button').addEventListener('click', clearHistory);
 
-dom.btnRemoveCache.addEventListener('click', clearCache);
+getElement('cache-remove-button').addEventListener('click', clearCache);
 
-dom.btnRemoveSettings.addEventListener('click', removeSettings);
+getElement('settings-remove-button').addEventListener('click', removeSettings);
 
 export function updateTheme(isDark) {
   dom.tglTheme.checked = isDark;
 
-  //console.log(isDark)
   dom.docBody.className = isDark ? 'dark-theme' : 'light-theme';
 }
 
@@ -138,7 +137,6 @@ export function removeSettings() {
   localStorage.removeItem('settings');
 
   // 2. Сразу ставим дефолтные настройки
-  // Важно: сохраняем как строку, как ты делал в changeTheme
   localStorage.setItem('settings', JSON.stringify(defaultSettings));
 
   setSettings(defaultSettings);
@@ -205,7 +203,9 @@ export function initSettingsListeners() {
 
   getElement('learn-mode-toggle')?.addEventListener('change', changeLearnMod);
 
-  dom.btnRemoveHistory?.addEventListener('click', clearHistory);
-  dom.btnRemoveCache?.addEventListener('click', clearCache);
-  dom.btnRemoveSettings?.addEventListener('click', removeSettings);
+  getElement('history-remove-button').addEventListener('click', clearHistory);
+
+  getElement('cache-remove-button').addEventListener('click', clearCache);
+
+  getElement('settings-remove-button').addEventListener('click', removeSettings);
 }

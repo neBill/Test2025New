@@ -19,6 +19,8 @@ let state = {
 
 dom.btnHideList.addEventListener('click', hideListBlock);
 
+dom.divMistakeButtonsContainer.addEventListener('click', handleErrorButtonClick);
+
 // export function initTestButtons() {
 //   document.querySelectorAll('.test-button').forEach((button) => {
 //     button.addEventListener('click', testButtonClick);
@@ -133,7 +135,7 @@ const navigateToNext = (state) => {
   // Обновляем счётчик с учётом режима
   const modeLabel = isMistakes ? 'Работа над ошибками' : 'Вопрос';
 
-  getElement('questions-counter').textContent = `${modeLabel}: ${currentIndex + 1}/${maxIndex}`;
+  dom.divQuestionsCounter.textContent = `${modeLabel}: ${currentIndex + 1}/${maxIndex}`;
   //renderQuestionCounter(`${modeLabel}: ${currentIndex + 1}/${maxIndex}`);
 };
 
@@ -291,7 +293,7 @@ function showTestResult(testParams) {
 
   const testReport = createUnSuccessReport(testParams);
 
-  dom.divMistakeButtonsContainer.innerHTML = '';
+  //dom.divMistakeButtonsContainer.innerHTML = '';
 
   printTestResult(testReport);
 
@@ -315,7 +317,12 @@ function printTestResult(arrayText) {
 
 function createMistakesButtons(mistakesArray) {
   const mistakes = mistakesArray.length;
-  const mistakeButtons = document.createElement('p'); //p to div
+  const mistakeButtons = document.createElement('div');
+
+  // mistakeButtons.addEventListener('click', handleErrorButtonClick);
+
+  mistakeButtons.className = 'mistakes-container';
+
   for (let i = 0; i < mistakes; i++) {
     const btn = document.createElement('button');
     btn.id = `erBtn${i}`;
@@ -324,7 +331,7 @@ function createMistakesButtons(mistakesArray) {
     btn.dataset.userOption = mistakesArray[i].aId;
     btn.className = 'error-button';
     btn.textContent = i + 1;
-    btn.addEventListener('click', handleErrorButtonClick);
+
     mistakeButtons.appendChild(btn);
   }
   return mistakeButtons;
@@ -356,19 +363,12 @@ function renderMistakeOptionButtons(buttonsContainer) {
 ///////////////////////
 
 function createMistakeOptionButtons(buttonsContainer) {
-  // 1. Проверяем, есть ли уже блок с контентом.
-  // Ищем по уникальному признаку: например, по кнопке вопроса или по обёртке.
-
   const isAlreadyRendered = buttonsContainer.querySelector('.question-button');
 
   if (isAlreadyRendered) {
-    // Если кнопка уже есть, значит, всё создано. Ничего не делаем.
-
     return;
-    //return;
   }
 
-  // 2. Если не найдено — вызываем функцию наполнения (только один раз!)
   renderMistakeOptionButtons(buttonsContainer);
 }
 
@@ -379,10 +379,6 @@ function highlightOptions(correctOption, incorrectOption) {
     incorrectOption.classList.add('incorrect');
   }
 }
-
-// divQuestionReviewButtonsContainer: document.querySelector('question-review-button-block')
-
-// divMistakeButtonsContainer: document.querySelector('mistake-buttons-block'),
 
 //слушатель на блоке кнопок ошибок
 function handleErrorButtonClick(e) {
@@ -416,33 +412,7 @@ function showSelectedMistake(targetBtn) {
   const testData = testBases[currentTest.id];
   const questionBlock = testData.testBody[questionIndex];
 
-  if (!buttonsContainer) {
-    console.error(`Контейнер ${buttonsContainer} не найден`);
-    return;
-  }
-
-  //buttonsContainer.innerHTML = ''; // очищаем
-
   createMistakeOptionButtons(buttonsContainer);
-
-  // // Кнопка вопроса
-  // const qbtn = document.createElement('button');
-  // qbtn.className = 'question-button';
-  // qbtn.type = 'button';
-  // buttonsContainer.appendChild(qbtn);
-
-  // // Линия
-  // const line = document.createElement('hr');
-  // line.className = 'line';
-  // buttonsContainer.appendChild(line);
-
-  // // Создаём 4 кнопки вариантов
-  // for (let i = 0; i < 4; i++) {
-  //   const btn = document.createElement('button');
-  //   btn.className = 'option-button';
-  //   btn.type = 'button';
-  //   buttonsContainer.appendChild(btn);
-  // }
 
   const buttons = buttonsContainer.querySelectorAll('.option-button');
   const questionButton = buttonsContainer.querySelector('.question-button');
@@ -496,7 +466,6 @@ function handleStopTest() {
 }
 
 dom.btnNext.addEventListener('click', function () {
-  // updateTestState(state);
   navigateToNext(state);
 
   getElement('button-next-block').classList.add('hidden');
@@ -519,15 +488,11 @@ function getTestState(testId) {
   if (localStorage.getItem(testId)) {
     return JSON.parse(localStorage.getItem(testId));
   } else {
-    //console.log(state);
-    //return state;
     return JSON.parse(JSON.stringify(state)); // глубокое копирование
   }
 }
 
 export function chooseTest(testId, testTitle) {
-  //currentTest = new CurrentTest(testBases[testId], testId);
-
   currentTest = {
     test: testBases[testId],
     id: testId,
@@ -551,8 +516,6 @@ export function chooseTest(testId, testTitle) {
   if (state.isMistakes) {
     state.currentTestLength = state.retryQuestions.length;
 
-    // questionIndex = state.retryQuestions[state.currentIndex][0];
-
     questionIndex = state.retryQuestions[state.currentIndex].qId;
 
     questionCounterText = `Работа над ошибками\n\nВопрос: ${state.currentIndex + 1}/${state.currentTestLength}`;
@@ -566,14 +529,10 @@ export function chooseTest(testId, testTitle) {
 
   const questionBlock = getCurrentQuestionBlock(questionIndex);
 
-  // const optionsContainer = document.getElementById('option-buttons-block');
-
   const buttons = dom.divOptionButtonsContainer.querySelectorAll('.option-button');
 
   fillQuestionBlock(questionBlock, buttons, dom.btnQuestion);
 }
-
-/////////////////////////////////////////////////////////////
 
 //////////////////////list///////////////////
 
@@ -630,7 +589,7 @@ const handleQuestionsListClick = (event) => {
   const target = event.target;
   if (!target.classList.contains('question-in-list')) return;
   // Получаем данные
-  const answers = testBases[currentTest.id].testBody[target.id].answers;
+  const answers = testBases[currentTest.id].testBody[Number(target.id)].answers;
   // Очищаем блоки
   clearNode(dom.col1);
   clearNode(dom.col2);
@@ -647,19 +606,10 @@ const handleQuestionsListClick = (event) => {
 // Добавляем обработчик
 document.addEventListener('click', handleQuestionsListClick);
 
-// Get the modal
-// const modal = document.getElementById('myModal');
-
-// Get the <span> element that closes the modal
 const span = document.querySelector('.close-modal');
 
 // Добавляем обработчики событий
 span.addEventListener('click', closeModal);
-
-// Функция для открытия модального окна
-// function openModal() {
-//   modal.style.display = 'block';
-// }
 
 // Функция для закрытия модального окна
 function closeModal() {
