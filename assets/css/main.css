@@ -483,7 +483,7 @@ svg {
   padding: 0px 14px;
 }
 
-.menu-navigation-contaner {
+.menu-navigation-container {
   display: flex;
   justify-content: space-between; /* распределяет пространство между элементами */
   align-items: center; /* выравнивает по вертикали */
@@ -508,4 +508,13 @@ svg {
 
 .mistakes-container {
   margin-bottom: 30px; /* отступ снизу, чтобы следующие элементы не прилипали */
+}
+.counter-block {
+  color: var(--text-color);
+  font-size: 20px;
+  font-family: var(--font-family);
+  margin-bottom: 20px; /* отступ снизу в пикселях */
+  text-align: center;
+  white-space: pre-wrap; /* сохраняет переносы из текста */
+  line-height: 1.5;
 }

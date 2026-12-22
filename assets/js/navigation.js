@@ -2,6 +2,7 @@ import { showPage } from './utils.js';
 import { dom } from './dom.js';
 import { createProfilesList } from './profiles.js';
 import { checkSettingsAndApply } from './settings.js';
+// import { updateQuestionsCounter } from './quiz.js';
 
 export function showSettingsButton(isVisible) {
   if (dom.btnShowSettingsPage) {
@@ -30,12 +31,16 @@ export function showHelpPage() {
   showSettingsButton(false);
 }
 
-export function showChosenTest(testName, counterText) {
+export function showChosenTest(testTitle) {
   showSettingsButton(false);
 
-  dom.divQuestionsCounter.textContent = counterText;
+  //console.log(testTitle);
 
-  dom.pTestTitle.textContent = testName;
+  //updateQuestionsCounter(state.isMistakes, state.currentInd, state.currentTestLength);
+
+  //dom.divQuestionsCounter.textContent = counterText;
+
+  dom.pTestTitle.textContent = testTitle;
   dom.btnHome.textContent = 'Остановить';
   dom.btnHome.value = 'complite';
 

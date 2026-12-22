@@ -13,19 +13,19 @@ export const defaultSettings = {
   selectedTests: [],
 };
 
-export function increaseFontSize() {
-  const newFontSize = currentFontSize + 1;
-  setFontSize(newFontSize);
-}
+// export function increaseFontSize() {
+//   const newFontSize = currentFontSize + 1;
+//   setFontSize(newFontSize);
+// }
 
-export function decreaseFontSize() {
-  const newFontSize = currentFontSize - 1;
-  setFontSize(newFontSize);
-}
+// export function decreaseFontSize() {
+//   const newFontSize = currentFontSize - 1;
+//   setFontSize(newFontSize);
+// }
 
-export function defaultFontSize() {
-  setFontSize(20);
-}
+// export function defaultFontSize() {
+//   setFontSize(20);
+// }
 
 function setFontSize(fontSize) {
   const MIN_FONT_SIZE = 17;
@@ -38,23 +38,34 @@ function setFontSize(fontSize) {
   dom.lbFontSizeSample.style.fontSize = `${fontSize}px`;
 
   currentFontSize = fontSize;
+
+  // Читаем текущие настройки
+  const settings = JSON.parse(localStorage.getItem('settings'));
+
+  // Обновляем настройку
+  settings.fontSize = fontSize;
+
+  // Сохраняем обратно
+  localStorage.setItem('settings', JSON.stringify(settings));
+
+  saveSettings(settings);
 }
 
-getElement('font-increase').addEventListener('click', increaseFontSize);
+// getElement('font-increase').addEventListener('click', increaseFontSize);
 
-getElement('font-decrease').addEventListener('click', decreaseFontSize);
+// getElement('font-decrease').addEventListener('click', decreaseFontSize);
 
-getElement('font-default').addEventListener('click', defaultFontSize);
+//getElement('font-default').addEventListener('click', defaultFontSize);
 
-getElement('theme-toggle').addEventListener('change', changeTheme);
+//getElement('theme-toggle').addEventListener('change', changeTheme);
 
-getElement('learn-mode-toggle').addEventListener('change', changeLearnMod);
+//getElement('learn-mode-toggle').addEventListener('change', changeLearnMod);
 
-getElement('history-remove-button').addEventListener('click', clearHistory);
+//getElement('history-remove-button').addEventListener('click', clearHistory);
 
-getElement('cache-remove-button').addEventListener('click', clearCache);
+//getElement('cache-remove-button').addEventListener('click', clearCache);
 
-getElement('settings-remove-button').addEventListener('click', removeSettings);
+//getElement('settings-remove-button').addEventListener('click', removeSettings);
 
 export function updateTheme(isDark) {
   dom.tglTheme.checked = isDark;
@@ -203,9 +214,9 @@ export function initSettingsListeners() {
 
   getElement('learn-mode-toggle')?.addEventListener('change', changeLearnMod);
 
-  getElement('history-remove-button').addEventListener('click', clearHistory);
+  getElement('history-remove-button')?.addEventListener('click', clearHistory);
 
-  getElement('cache-remove-button').addEventListener('click', clearCache);
+  getElement('cache-remove-button')?.addEventListener('click', clearCache);
 
-  getElement('settings-remove-button').addEventListener('click', removeSettings);
+  getElement('settings-remove-button')?.addEventListener('click', removeSettings);
 }
