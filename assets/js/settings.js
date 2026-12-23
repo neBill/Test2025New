@@ -13,20 +13,6 @@ export const defaultSettings = {
   selectedTests: [],
 };
 
-// export function increaseFontSize() {
-//   const newFontSize = currentFontSize + 1;
-//   setFontSize(newFontSize);
-// }
-
-// export function decreaseFontSize() {
-//   const newFontSize = currentFontSize - 1;
-//   setFontSize(newFontSize);
-// }
-
-// export function defaultFontSize() {
-//   setFontSize(20);
-// }
-
 function setFontSize(fontSize) {
   const MIN_FONT_SIZE = 17;
   const MAX_FONT_SIZE = 23;
@@ -39,33 +25,13 @@ function setFontSize(fontSize) {
 
   currentFontSize = fontSize;
 
-  // Читаем текущие настройки
-  const settings = JSON.parse(localStorage.getItem('settings'));
+  const raw = localStorage.getItem('settings');
+  const settings = raw ? JSON.parse(raw) : { ...defaultSettings };
 
-  // Обновляем настройку
   settings.fontSize = fontSize;
 
-  // Сохраняем обратно
   localStorage.setItem('settings', JSON.stringify(settings));
-
-  saveSettings(settings);
 }
-
-// getElement('font-increase').addEventListener('click', increaseFontSize);
-
-// getElement('font-decrease').addEventListener('click', decreaseFontSize);
-
-//getElement('font-default').addEventListener('click', defaultFontSize);
-
-//getElement('theme-toggle').addEventListener('change', changeTheme);
-
-//getElement('learn-mode-toggle').addEventListener('change', changeLearnMod);
-
-//getElement('history-remove-button').addEventListener('click', clearHistory);
-
-//getElement('cache-remove-button').addEventListener('click', clearCache);
-
-//getElement('settings-remove-button').addEventListener('click', removeSettings);
 
 export function updateTheme(isDark) {
   dom.tglTheme.checked = isDark;
@@ -74,16 +40,12 @@ export function updateTheme(isDark) {
 }
 
 export function changeTheme(e) {
-  // Получаем актуальное состояние самого переключателя
-  const toggleState = e.currentTarget.checked; // true или false
+  const toggleState = e.currentTarget.checked;
 
-  // Читаем текущие настройки
   const settings = JSON.parse(localStorage.getItem('settings'));
 
-  // Обновляем настройку
   settings.isDarkTheme = toggleState;
 
-  // Сохраняем обратно
   localStorage.setItem('settings', JSON.stringify(settings));
 
   updateTheme(settings.isDarkTheme);
@@ -129,16 +91,12 @@ export function clearHistory() {
 }
 
 export function changeLearnMod(e) {
-  // Получаем актуальное состояние самого переключателя
-  const toggleState = e.currentTarget.checked; // true или false
+  const toggleState = e.currentTarget.checked;
 
-  // Читаем текущие настройки
   const settings = JSON.parse(localStorage.getItem('settings'));
 
-  // Обновляем настройку
   settings.isLearnMode = toggleState;
 
-  // Сохраняем обратно
   localStorage.setItem('settings', JSON.stringify(settings));
 
   updateLearnMode(settings.isLearnMode);
@@ -147,16 +105,11 @@ export function changeLearnMod(e) {
 export function removeSettings() {
   localStorage.removeItem('settings');
 
-  // 2. Сразу ставим дефолтные настройки
   localStorage.setItem('settings', JSON.stringify(defaultSettings));
 
   setSettings(defaultSettings);
 }
 
-//Хранилище и сброс: saveSettings, setSettings, removeSettings, checkSettingsAndApply
-// (но из неё нужно убрать вызовы
-//  showPage и createTestsSelector —
-// она должна только возвращать актуальный объект настроек).
 export function checkSettingsAndApply() {
   const raw = localStorage.getItem('settings');
 
@@ -200,7 +153,6 @@ export function checkSettingsAndApply() {
   vars.isLearnMode = savedSettings.isLearnMode;
 }
 
-// --- Инициализация слушателей настроек ---
 export function initSettingsListeners() {
   getElement('font-increase')?.addEventListener('click', () => setFontSize(currentFontSize + 1));
 

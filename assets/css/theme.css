@@ -1,26 +1,26 @@
-
-.font-size-change, .close_button, .settings-button {
+.font-size-change,
+.close_button,
+.settings-button {
   border: 0;
-  background-color: inherit;  
+  background-color: inherit;
   padding-top: 16px;
   font-size: var(--nochanged-font-size);
-  cursor: pointer;  
+  cursor: pointer;
   display: block;
   color: var(--text-color);
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0); 
-  padding-left:-2px;
- 
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  padding-left: -2px;
 }
 
-
-
-.font-size-change:active, .settings-button:active, .close_button:active{
-  color: var(--main-fg-color);  
+.font-size-change:active,
+.settings-button:active,
+.close_button:active {
+  color: var(--main-fg-color);
 }
 
 .Toggle {
   display: flex;
-  flex-wrap: wrap;  
+  flex-wrap: wrap;
   position: relative;
   margin-bottom: 12px;
   margin-top: 28px;
@@ -28,28 +28,26 @@
   font-family: var(--font-family);
   font-size: var(--nochanged-font-size);
   gap: 20px;
-  
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0); 
+
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
 button.Toggle {
   border: 0;
   width: 80%;
   padding-left: 6px;
-  background-color: transparent;  
+  background-color: transparent;
   font-family: var(--font-family);
   font-size: var(--nochanged-font-size);
   color: var(--text-color);
-  
 }
 
 .Toggle__input {
   position: absolute;
   opacity: 0;
-  
+
   width: 80%;
   height: 100%;
-  
 }
 /*круляшок*/
 .Toggle__display {
@@ -65,41 +63,36 @@ button.Toggle {
   border-radius: 100vw;
   background-color: var(--main-bg-color);
   transition: 0.4s;
-  
-   
 }
 
 .Toggle__display::before {
-  content: "";
+  content: '';
   z-index: 2;
   position: absolute;
   top: 50%;
   left: var(--offset);
   box-sizing: border-box;
   width: var(--diameter);
-  height: var(--diameter);  
+  height: var(--diameter);
   border-radius: 80%;
   background-color: var(--main-fg-color);
   transform: translate(0, -50%);
   will-change: transform;
   transition: inherit;
-  
 }
 
 .toggle-block {
-
   width: 100%;
   height: 45px;
   display: inline-block;
   /* background-color: #2753aa; */
-  
 }
 
 .toggle-txt {
   float: left;
   /* background-color: red; */
   cursor: default;
-  
+
   width: 70%;
 }
 .toggle-btn {
@@ -107,19 +100,14 @@ button.Toggle {
   width: 18%;
 }
 
-
-
-
-.Toggle[aria-pressed="true"] .Toggle__display,
+.Toggle[aria-pressed='true'] .Toggle__display,
 .Toggle__input:checked + .Toggle__display {
   background-color: var(--toogle-on-color);
-  
 }
 
-.Toggle[aria-pressed="true"] .Toggle__display::before,
+.Toggle[aria-pressed='true'] .Toggle__display::before,
 .Toggle__input:checked + .Toggle__display::before {
   transform: translate(100%, -50%);
-  
 }
 
 .Toggle[disabled] .Toggle__display,
@@ -133,11 +121,6 @@ input:checked + .slider:before {
   -webkit-transform: translateX(26px);
   -ms-transform: translateX(26px);
   transform: translateX(26px);
-     
 }
 
 /* ///////////////////////////////////////////// */
-
-
-
-

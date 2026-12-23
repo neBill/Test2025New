@@ -43,37 +43,33 @@ export function createProfilesList() {
   });
 }
 
-export function checkboxChange(e) {
-  const el = e.target;
-  const id = el.dataset.feature;
-  const isChecked = el.checked;
+const SETTINGS_KEY = 'settings';
 
-  // Получаем настройки, по умолчанию — пустой объект
-  let settings = JSON.parse(localStorage.getItem('settings') || '{}');
-
-  // Гарантируем, что selectedTests — это массив
-  if (!Array.isArray(settings.selectedTests)) {
-    settings.selectedTests = [];
+function readSettings() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
   }
+}
 
-  if (isChecked) {
-    if (!settings.selectedTests.includes(id)) {
-      settings.selectedTests.push(id);
-    }
+export function checkboxChange(event) {
+  const checkbox = event.target;
+  const featureId = checkbox.dataset.feature;
+  if (!featureId) return;
+
+  const settings = readSettings();
+  const selected = new Set(Array.isArray(settings.selectedTests) ? settings.selectedTests : []);
+
+  if (checkbox.checked) {
+    selected.add(featureId);
   } else {
-    const index = settings.selectedTests.indexOf(id);
-    if (index !== -1) {
-      settings.selectedTests.splice(index, 1);
-    }
+    selected.delete(featureId);
   }
 
-  localStorage.setItem('settings', JSON.stringify(settings));
+  settings.selectedTests = [...selected];
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
-  settings = JSON.parse(localStorage.getItem('settings') || '{}');
-
-  if (settings.selectedTests.length === 0) {
-    console.log('тесты отсутствуют, чекбокс выбран');
-  } else {
-    createTestsSelector(settings.selectedTests);
-  }
+  createTestsSelector(settings.selectedTests);
 }

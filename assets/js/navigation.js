@@ -41,8 +41,6 @@ export function showChosenTest(testTitle) {
   //dom.divQuestionsCounter.textContent = counterText;
 
   dom.pTestTitle.textContent = testTitle;
-  dom.btnHome.textContent = 'Остановить';
-  dom.btnHome.value = 'complite';
 
   showPage('test-page');
 }

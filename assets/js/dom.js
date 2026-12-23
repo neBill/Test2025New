@@ -13,7 +13,6 @@ export const dom = {
 
   // кнопки
   btnNext: document.getElementById('button-next'),
-  btnHome: document.getElementById('button-home'),
   btnCompleteTest: document.getElementById('complete-test-button'),
   btnShowMainPage: document.getElementById('show-main-page-button'),
   btnShowProfilePageFromSettings: document.getElementById('show-profile-page-menu-item'),
@@ -30,9 +29,6 @@ export const dom = {
   btnHideHelpPageFromFooter: document.getElementById('footer-button-hide-help-block'),
 
   // контейнеры кнопок
-  navigationContainer: document.getElementById('navigation-block'),
-  divNext: document.getElementById('button-next-block'),
-  divHome: document.getElementById('button-home-block'),
   divOptionButtonsContainer: document.getElementById('option-buttons-block'),
   divQuestionReviewButtonsContainer: document.getElementById('question-review-button-block'),
   divMistakeButtonsContainer: document.getElementById('mistake-buttons-block'),
